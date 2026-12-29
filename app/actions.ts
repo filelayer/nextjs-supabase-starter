@@ -4,19 +4,20 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
 import { WORKSPACE_COOKIE } from "@/lib/filelayer";
+import { codeFor } from "@/lib/errors";
 
 const text = (form: FormData, key: string) => String(form.get(key) ?? "").trim();
 
 export async function signIn(form: FormData) {
   const supabase = await supabaseServer();
   const { error } = await supabase.auth.signInWithPassword({ email: text(form, "email"), password: text(form, "password") });
-  redirect(error ? `/login?error=${encodeURIComponent(error.message)}` : "/");
+  redirect(error ? "/login?error=sign-in" : "/");
 }
 
 export async function signUp(form: FormData) {
   const supabase = await supabaseServer();
   const { error } = await supabase.auth.signUp({ email: text(form, "email"), password: text(form, "password") });
-  redirect(error ? `/login?error=${encodeURIComponent(error.message)}` : "/");
+  redirect(error ? "/login?error=sign-up" : "/");
 }
 
 export async function signOut() {
@@ -39,7 +40,7 @@ export async function chooseWorkspace(form: FormData) {
 export async function createWorkspace(form: FormData) {
   const supabase = await supabaseServer();
   const { data, error } = await supabase.rpc("create_workspace", { workspace_name: text(form, "name") });
-  if (error) redirect(`/?error=${encodeURIComponent(error.message)}`);
+  if (error) redirect(`/?error=${codeFor(error.message)}`);
   await choose(data as string);
   redirect("/");
 }
@@ -48,5 +49,5 @@ export async function addMember(form: FormData) {
   const supabase = await supabaseServer();
   const workspace = (await cookies()).get(WORKSPACE_COOKIE)?.value ?? "";
   const { error } = await supabase.rpc("add_member", { target_workspace: workspace, member_email: text(form, "email"), member_role: text(form, "role") });
-  redirect(error ? `/?error=${encodeURIComponent(error.message)}` : "/?added=1");
+  redirect(error ? `/?error=${codeFor(error.message)}` : "/?added=1");
 }

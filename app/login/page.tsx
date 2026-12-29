@@ -1,4 +1,5 @@
 import { signIn, signUp } from "../actions";
+import { messageFor } from "@/lib/errors";
 
 export default async function Login({ searchParams }: PageProps<"/login">) {
   const { error } = await searchParams;
@@ -13,7 +14,7 @@ export default async function Login({ searchParams }: PageProps<"/login">) {
           <button formAction={signUp} className="rounded border px-3 py-1">Create account</button>
         </div>
       </form>
-      {error && <p className="text-sm text-red-600">{String(error)}</p>}
+      {messageFor(error) && <p className="text-sm text-red-600">{messageFor(error)}</p>}
     </section>
   );
 }

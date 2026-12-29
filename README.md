@@ -22,6 +22,10 @@ Supabase Storage is a good place for the bytes, and this starter keeps them ther
 
 Who is asking comes from the Supabase session and `public.memberships`, never from the URL, the body or a header. The workspace cookie only says which workspace the user means: without a membership row, there is no access.
 
+Roles are changed only through `public.add_member`. Admins and owners add members. Only an owner gives the owner role, changes an owner's role, or changes another admin's role, and no change leaves a workspace without an owner (`supabase/migrations/20261229000000_member_roles.sql`, tested by `npm run test:db` against `supabase start`).
+
+`add_member` answers "no account with that email" when nobody has signed up with it, so anyone who creates a workspace can learn whether an email has an account. Supabase's own sign-up tells the same while email confirmations are off, as they are locally. If that matters for your app, turn confirmations on and change that answer.
+
 ## Run it locally
 
 You need Node 22 or later and Docker.
