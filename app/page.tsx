@@ -5,6 +5,7 @@ import { supabaseServer } from "@/lib/supabase/server";
 import { WORKSPACE_COOKIE } from "@/lib/filelayer";
 import { addMember, chooseWorkspace, createWorkspace } from "./actions";
 import { FilesPanel } from "./files-panel";
+import { messageFor } from "@/lib/errors";
 
 type Row = { role: string; workspaces: { id: string; name: string } | null };
 
@@ -33,7 +34,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
   return (
     <div className="space-y-8">
-      {error && <p className="text-sm text-red-600">{String(error)}</p>}
+      {messageFor(error) && <p className="text-sm text-red-600">{messageFor(error)}</p>}
       {added && <p className="text-sm">Member added.</p>}
 
       <section className="flex flex-wrap items-end gap-4">
