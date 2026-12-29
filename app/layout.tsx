@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { supabaseServer } from "@/lib/supabase/server";
 import { signOut } from "./actions";
@@ -11,6 +12,8 @@ export const metadata: Metadata = {
 
 // The signed-in user's email and the sign-out button. Reads the session, so it renders on request.
 async function Account() {
+  // Request time only: the Supabase client reads the clock, which a prerender may not.
+  await connection();
   const { data } = await (await supabaseServer()).auth.getUser();
   if (!data.user) return null;
   return (

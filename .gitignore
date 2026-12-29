@@ -44,3 +44,5 @@ next-env.d.ts
 !.env.example
 # local Supabase state
 supabase/.temp
+/.test/
+/supabase/.branches/

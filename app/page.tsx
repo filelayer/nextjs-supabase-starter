@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { supabaseServer } from "@/lib/supabase/server";
 import { WORKSPACE_COOKIE } from "@/lib/filelayer";
 import { addMember, chooseWorkspace, createWorkspace } from "./actions";
@@ -8,6 +9,8 @@ import { FilesPanel } from "./files-panel";
 type Row = { role: string; workspaces: { id: string; name: string } | null };
 
 export default async function Home({ searchParams }: PageProps<"/">) {
+  // Request time only: the Supabase client reads the clock, which a prerender may not.
+  await connection();
   const { error, added } = await searchParams;
   const supabase = await supabaseServer();
   const { data: auth } = await supabase.auth.getUser();
