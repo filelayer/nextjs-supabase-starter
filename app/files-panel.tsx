@@ -194,7 +194,7 @@ function AuditPanel() {
                 <td>{new Date(e.at).toLocaleString()}</td>
                 <td>{e.action}</td>
                 <td>{e.decision}{e.reason ? ` (${e.reason})` : ""}</td>
-                <td>{e.external ? "another workspace" : e.actor ?? "a link"}</td>
+                <td>{e.external ? "another workspace" : e.actor ?? (e.shareId ? `link ${e.shareId}` : "a link")}</td>
                 <td>{e.fileId ?? (e.private ? "a private file" : "")}</td>
               </tr>
             ))}

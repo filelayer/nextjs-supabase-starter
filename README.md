@@ -1,6 +1,6 @@
 # Next.js + Supabase + Filelayer starter
 
-A Next.js app on Supabase where each workspace has its own private files. Members upload and download, share a file with someone outside through a link, take that link back at any time, and admins read who opened what.
+A Next.js app on Supabase where each workspace has its own private files. Members upload and download, share a file with someone outside through a link, take that link back at any time, and admins see which member, or which share link, opened each file.
 
 Sign-in is Supabase Auth. Files are handled by [Filelayer](https://filelayer.dev), an open-source TypeScript library for your users' files, which keeps its records in your Supabase Postgres and the files in Supabase Storage. It is an alpha (`filelayer@1.0.0-alpha.6`): read its [LIMITATIONS.md](https://github.com/filelayer/filelayer/blob/a1-core/packages/a1/LIMITATIONS.md) before you depend on it. Filelayer on Supabase Storage has been tried against a local `supabase start`, not against a hosted Supabase project.
 
