@@ -20,7 +20,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
     return (
       <section className="space-y-3">
         <h1 className="text-2xl font-semibold">Private files for each workspace</h1>
-        <p>Upload a file to a workspace and only its members see it. Share it with someone outside through a link, take the link back at any time, and read who opened what.</p>
+        <p>Upload a file to a workspace and only its members see it. Share it with someone outside through a link, take the link back at any time, and see which member or which link opened each file.</p>
         <Link href="/login" className="underline">Sign in or create an account</Link>
       </section>
     );
