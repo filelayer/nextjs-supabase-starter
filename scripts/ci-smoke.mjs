@@ -1,6 +1,14 @@
 // CI smoke: the built app answers, and the file routes refuse a request without a session
 // at once instead of hanging. No network beyond this machine; the env holds placeholders only.
 import { spawn } from "node:child_process";
+import { deepStrictEqual } from "node:assert";
+import { publicUrl } from "../lib/public-url.ts";
+
+// The public address: FILELAYER_PUBLIC_URL first, then Vercel's production domain, else none.
+for (const [env, want] of [[{}, undefined], [{ VERCEL_PROJECT_PRODUCTION_URL: "demo.example.com" }, "https://demo.example.com"], [{ FILELAYER_PUBLIC_URL: "https://files.example.com", VERCEL_PROJECT_PRODUCTION_URL: "demo.example.com" }, "https://files.example.com"], [{ FILELAYER_PUBLIC_URL: "", VERCEL_PROJECT_PRODUCTION_URL: "demo.example.com" }, "https://demo.example.com"]]) {
+  deepStrictEqual(publicUrl(env), want, `publicUrl(${JSON.stringify(env)})`);
+}
+console.log("smoke: public URL ok");
 
 const port = 3100;
 const base = `http://127.0.0.1:${port}`;

@@ -2,6 +2,7 @@ import { filelayer, s3 } from "filelayer";
 import { Pool } from "pg";
 import { cookies } from "next/headers";
 import { supabaseServer } from "@/lib/supabase/server";
+import { publicUrl } from "./public-url";
 
 export const WORKSPACE_COOKIE = "workspace";
 
@@ -35,7 +36,7 @@ export const fl = filelayer({
     accessKeyId: process.env.S3_ACCESS_KEY_ID!,
     secretAccessKey: process.env.S3_SECRET_ACCESS_KEY!,
   }),
-  publicUrl: process.env.FILELAYER_PUBLIC_URL,
+  publicUrl: publicUrl(),
   // Migrated in the deploy step (npm run migrate), never on a request.
   migrations: "deploy",
   resolveActor,

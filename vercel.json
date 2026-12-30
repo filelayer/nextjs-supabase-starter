@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "npm run migrate && next build",
+  "crons": [
+    {
+      "path": "/api/cron/filelayer-jobs",
+      "schedule": "0 4 * * *"
+    }
+  ]
+}
