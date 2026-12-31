@@ -47,21 +47,6 @@ Open http://localhost:3000, create an account, create a workspace and upload a f
 
 `npm run dev` prints the path of every request it serves, and the path of a share link (`/api/filelayer/l/...`) is the link itself: anyone who reads that output can open the file until the link stops working (revoked, expired, used up). Do not paste it into an issue or a chat. `npm start` does not print requests by default.
 
-## Open in a Codespace
-
-The repository has a [GitHub Codespace](https://codespaces.new/filelayer/nextjs-supabase-starter) configuration (`.devcontainer/devcontainer.json`): Node 24 and Docker, with `npm ci` run when the codespace is created. You need a GitHub account, and the codespace runs on that account's Codespaces hours. Inside it:
-
-```sh
-npx supabase start          # the local stack, in Docker inside the codespace
-npm run env:local           # writes .env.local from npx supabase status
-npm run migrate
-npm run dev
-```
-
-`npm run env:local` prints the names it writes and never a value, and it does not replace an `.env.local` that is already there. The keys in that file belong to the local stack in the codespace: never use them for a hosted project. Port 3000, the app, is the only one the configuration forwards; the Supabase ports are not forwarded unless you forward one yourself in the Ports tab.
-
-Uploading and downloading files from the browser does not work in a Codespace yet. The browser sends a file straight to Storage and downloads it from there, through URLs signed for the S3_ENDPOINT of `.env.local`, `http://127.0.0.1:54321/storage/v1/s3`: from the browser, that address is your own machine, not the codespace.
-
 ## On a hosted Supabase project
 
 Not tried by us yet. What changes: `NEXT_PUBLIC_SUPABASE_URL` and the publishable key of the project; `DATABASE_URL` from its database settings; `S3_ENDPOINT` as `https://<project>.supabase.co/storage/v1/s3`, with `S3_REGION` the project's region and S3 access keys created in its Storage settings; a private bucket named as `S3_BUCKET`; and `npx supabase db push` for the migration. The S3 access keys bypass row level security, so they stay on the server.
