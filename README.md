@@ -36,7 +36,7 @@ npx supabase start          # Postgres, Auth and Storage in Docker; creates the 
 cp .env.example .env.local
 ```
 
-Copy the publishable key and the S3 access keys that `npx supabase status` prints into `.env.local`, then:
+Copy the publishable key and the S3 access keys that `npx supabase status` prints into `.env.local` (or run `npm run env:local`, which writes the whole file from it), then:
 
 ```sh
 npm run migrate             # Filelayer's tables, in the schema "filelayer"
@@ -46,6 +46,21 @@ npm run dev
 Open http://localhost:3000, create an account, create a workspace and upload a file.
 
 `npm run dev` prints the path of every request it serves, and the path of a share link (`/api/filelayer/l/...`) is the link itself: anyone who reads that output can open the file until the link stops working (revoked, expired, used up). Do not paste it into an issue or a chat. `npm start` does not print requests by default.
+
+## Open in a Codespace
+
+The repository has a [GitHub Codespace](https://codespaces.new/filelayer/nextjs-supabase-starter) configuration (`.devcontainer/devcontainer.json`): Node 24 and Docker, with `npm ci` run when the codespace is created. You need a GitHub account, and the codespace runs on that account's Codespaces hours. Inside it:
+
+```sh
+npx supabase start          # the local stack, in Docker inside the codespace
+npm run env:local           # writes .env.local from npx supabase status
+npm run migrate
+npm run dev
+```
+
+`npm run env:local` prints the names it writes and never a value, and it does not replace an `.env.local` that is already there. The keys in that file belong to the local stack in the codespace: never use them for a hosted project. Port 3000, the app, is the only one the configuration forwards; the Supabase ports are not forwarded unless you forward one yourself in the Ports tab.
+
+Uploading and downloading files from the browser does not work in a Codespace yet. The browser sends a file straight to Storage and downloads it from there, through URLs signed for the S3_ENDPOINT of `.env.local`, `http://127.0.0.1:54321/storage/v1/s3`: from the browser, that address is your own machine, not the codespace.
 
 ## On a hosted Supabase project
 
