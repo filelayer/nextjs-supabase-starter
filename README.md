@@ -45,6 +45,8 @@ npm run dev
 
 Open http://localhost:3000, create an account, create a workspace and upload a file.
 
+`npm run dev` prints the path of every request it serves, and the path of a share link (`/api/filelayer/l/...`) is the link itself: anyone who reads that output can open the file until the link stops working (revoked, expired, used up). Do not paste it into an issue or a chat. `npm start` does not print requests.
+
 ## On a hosted Supabase project
 
 Not tried by us yet. What changes: `NEXT_PUBLIC_SUPABASE_URL` and the publishable key of the project; `DATABASE_URL` from its database settings; `S3_ENDPOINT` as `https://<project>.supabase.co/storage/v1/s3`, with `S3_REGION` the project's region and S3 access keys created in its Storage settings; a private bucket named as `S3_BUCKET`; and `npx supabase db push` for the migration. The S3 access keys bypass row level security, so they stay on the server.
