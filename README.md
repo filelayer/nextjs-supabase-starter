@@ -45,7 +45,7 @@ npm run dev
 
 Open http://localhost:3000, create an account, create a workspace and upload a file.
 
-`npm run dev` prints the path of every request it serves, and the path of a share link (`/api/filelayer/l/...`) is the link itself: anyone who reads that output can open the file until the link stops working (revoked, expired, used up). Do not paste it into an issue or a chat. `npm start` does not print requests.
+`npm run dev` prints the path of every request it serves, and the path of a share link (`/api/filelayer/l/...`) is the link itself: anyone who reads that output can open the file until the link stops working (revoked, expired, used up). Do not paste it into an issue or a chat. `npm start` does not print requests by default.
 
 ## On a hosted Supabase project
 
