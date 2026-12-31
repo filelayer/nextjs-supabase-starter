@@ -1,5 +1,11 @@
 # Changelog
 
+## No Codespace configuration for now (unreleased)
+
+The Codespace configuration added in the entry below is gone, with its checks and the README section that invited you to open one. When a codespace was created from it on 31 December 2026, it did not start: GitHub opened it in recovery mode, because the image and the Docker feature were named by a tag and a digest together. With the names fixed by hand inside that codespace it started, but the starter still could not be used there. The Codespaces port forwarding hands the app an Origin of `http://localhost:3000`, so Next.js refused the sign-up form and Filelayer refused the upload as a change from another site. And an upload cannot reach Storage there: the browser is sent to `http://127.0.0.1:54321`, which is its own machine, and when port 54321 is forwarded as a private port instead, the app's own server gets a 401 from it. Making uploads work there needs the server to reach Storage at one address and sign URLs for the browser at another, which this starter does not do. Until it does, run it on your machine as the README says.
+
+`npm run env:local` stays: it writes `.env.local` from the local stack on any machine, and its checks now run from `scripts/local-env-check.mjs`.
+
 ## Open in a Codespace (unreleased)
 
 The starter can now be opened in a GitHub Codespace. The configuration in `.devcontainer/devcontainer.json` uses a Node 24 image and the Docker feature, both pinned by version and digest, and runs `npm ci` when the codespace is created, which also installs the Supabase CLI at the version in `package-lock.json`. Nothing else runs on its own: you start the Supabase stack yourself with `npx supabase start`.

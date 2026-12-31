@@ -1,7 +1,7 @@
 // CI smoke: the built app answers, and the file routes refuse a request without a session
 // at once instead of hanging. No network beyond this machine; the env holds placeholders only.
 import { spawn } from "node:child_process";
-import "./codespaces-check.mjs";
+import "./local-env-check.mjs";
 
 const port = 3100;
 const base = `http://127.0.0.1:${port}`;

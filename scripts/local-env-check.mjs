@@ -1,4 +1,4 @@
-// Checks for the Codespace setup, run by ci-smoke: no network, no Supabase.
+// Checks for npm run env:local and the .env files, run by ci-smoke: no network, no Supabase.
 // What each one guards against is in its message.
 import assert from "node:assert/strict";
 import { readFileSync, mkdtempSync, writeFileSync, rmSync, copyFileSync } from "node:fs";
@@ -10,32 +10,6 @@ import { parseStatus, envFile, appUrl, FROM_STATUS } from "./local-env.mjs";
 const results = [];
 const check = (name, fn) => { fn(); results.push(name); };
 
-// The devcontainer file is JSONC: drop whole-line comments only, so "https://" in strings stays.
-const jsonc = (path) => JSON.parse(readFileSync(path, "utf8").split("\n").filter((l) => !l.trim().startsWith("//")).join("\n"));
-const dc = jsonc(".devcontainer/devcontainer.json");
-
-check("devcontainer image pinned by version and digest", () => {
-  assert.match(dc.image, /^mcr\.microsoft\.com\/devcontainers\/javascript-node:\d+\.\d+\.\d+-24-bookworm@sha256:[0-9a-f]{64}$/, "a moving tag means a rebuild can get another image");
-});
-check("devcontainer features pinned by version and digest", () => {
-  for (const id of Object.keys(dc.features ?? {})) assert.match(id, /:\d+\.\d+\.\d+@sha256:[0-9a-f]{64}$/, `feature ${id} is not pinned`);
-});
-check("lifecycle hooks: only npm ci, nothing fetched and piped", () => {
-  assert.equal(dc.postCreateCommand, "npm ci");
-  for (const k of ["onCreateCommand", "updateContentCommand", "postStartCommand", "postAttachCommand", "initializeCommand"]) {
-    assert.ok(!(k in dc), `${k}: the codespace runs nothing but npm ci on its own`);
-  }
-  assert.doesNotMatch(JSON.stringify(dc), /curl|wget|\|\s*(ba)?sh/, "no download piped into a shell");
-});
-check("only the app port is forwarded; the Supabase ports are not", () => {
-  assert.deepEqual(dc.forwardPorts, [3000]);
-  assert.equal(dc.otherPortsAttributes?.onAutoForward, "ignore", "54321 and the rest would be forwarded as soon as they listen");
-  assert.doesNotMatch(JSON.stringify(dc), /visibility|public/i, "a port is never made public from here");
-});
-check("supabase CLI pinned by the lockfile", () => {
-  const lock = JSON.parse(readFileSync("package-lock.json", "utf8"));
-  assert.match(lock.packages["node_modules/supabase"]?.version ?? "", /^\d+\.\d+\.\d+$/);
-});
 check(".env.local is never tracked", () => {
   assert.match(readFileSync(".gitignore", "utf8"), /^\.env\*$/m);
   const tracked = execFileSync("git", ["ls-files"], { encoding: "utf8" }).split("\n");
@@ -74,4 +48,4 @@ for (const [label, sub] of [["", "envlocal-"], [" (from a path with a space)", "
   });
 }
 
-for (const name of results) console.log(`codespaces: ${name} ok`);
+for (const name of results) console.log(`env: ${name} ok`);
