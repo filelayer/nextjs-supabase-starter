@@ -58,7 +58,9 @@ npm run migrate
 npm run dev
 ```
 
-`npm run env:local` prints the names it writes and never a value, and it does not replace an `.env.local` that is already there. The keys in that file belong to the local stack in the codespace: never use them for a hosted project. Port 3000, the app, is the only one forwarded; the Supabase ports stay inside the codespace. Uploads from the browser inside a Codespace have not been tried yet.
+`npm run env:local` prints the names it writes and never a value, and it does not replace an `.env.local` that is already there. The keys in that file belong to the local stack in the codespace: never use them for a hosted project. Port 3000, the app, is the only one the configuration forwards; the Supabase ports are not forwarded unless you forward one yourself in the Ports tab.
+
+Uploading and downloading files from the browser does not work in a Codespace yet. The browser sends a file straight to Storage and downloads it from there, through URLs signed for the S3_ENDPOINT of `.env.local`, `http://127.0.0.1:54321/storage/v1/s3`: from the browser, that address is your own machine, not the codespace.
 
 ## On a hosted Supabase project
 

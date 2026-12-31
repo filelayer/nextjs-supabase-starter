@@ -1,10 +1,10 @@
 // Checks for the Codespace setup, run by ci-smoke: no network, no Supabase.
 // What each one guards against is in its message.
 import assert from "node:assert/strict";
-import { readFileSync, mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { readFileSync, mkdtempSync, writeFileSync, rmSync, copyFileSync } from "node:fs";
 import { execFileSync, spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import { parseStatus, envFile, appUrl, FROM_STATUS } from "./local-env.mjs";
 
 const results = [];
@@ -58,15 +58,20 @@ check("env:local public URL: Codespace, then localhost", () => {
   assert.equal(appUrl({ CODESPACE_NAME: "a-b" }), "http://localhost:3000");
   assert.equal(appUrl({}), "http://localhost:3000");
 });
-check("env:local never replaces an .env.local", () => {
-  const dir = mkdtempSync(join(tmpdir(), "envlocal-"));
-  try {
-    writeFileSync(join(dir, ".env.local"), "KEEP=1\n");
-    const r = spawnSync(process.execPath, [resolve("scripts/local-env.mjs")], { cwd: dir, encoding: "utf8" });
-    assert.equal(r.status, 1);
-    assert.match(r.stderr, /already there/, "refused for another reason, not because the file exists");
-    assert.equal(readFileSync(join(dir, ".env.local"), "utf8"), "KEEP=1\n");
-  } finally { rmSync(dir, { recursive: true, force: true }); }
-});
+// Run from a folder with a space in its name too: there, a wrong main-module test makes the
+// script end with rc 0 and do nothing.
+for (const [label, sub] of [["", "envlocal-"], [" (from a path with a space)", "env local-"]]) {
+  check(`env:local never replaces an .env.local${label}`, () => {
+    const dir = mkdtempSync(join(tmpdir(), sub));
+    try {
+      copyFileSync("scripts/local-env.mjs", join(dir, "local-env.mjs"));
+      writeFileSync(join(dir, ".env.local"), "KEEP=1\n");
+      const r = spawnSync(process.execPath, [join(dir, "local-env.mjs")], { cwd: dir, encoding: "utf8" });
+      assert.equal(r.status, 1);
+      assert.match(r.stderr, /already there/, "refused for another reason, or did not run at all");
+      assert.equal(readFileSync(join(dir, ".env.local"), "utf8"), "KEEP=1\n");
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  });
+}
 
 for (const name of results) console.log(`codespaces: ${name} ok`);

@@ -2,8 +2,9 @@
 // runs, from what `npx supabase status -o env` prints. It prints the names it wrote, never a
 // value, and it never replaces an .env.local that is already there.
 import { spawnSync } from "node:child_process";
-import { existsSync, writeFileSync } from "node:fs";
+import { existsSync, realpathSync, writeFileSync } from "node:fs";
 import { randomBytes } from "node:crypto";
+import { pathToFileURL } from "node:url";
 
 export const TARGET = ".env.local";
 
@@ -53,7 +54,10 @@ export function envFile(status, env) {
   return { names: Object.keys(values), text: lines.join("\n") };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// import.meta.url is the real path, URL-encoded. Compared with "file://" + argv[1], a path with a
+// space or through a symlink (macOS's /var is one) never matched, and the script ended with rc 0
+// having done nothing. So: the real path of argv[1], as a file URL.
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   if (existsSync(TARGET)) {
     console.error(`${TARGET} is already there, so nothing was written. Delete it first to write a new one.`);
     process.exit(1);
